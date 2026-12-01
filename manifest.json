@@ -133,7 +133,13 @@
         {
           "name": "FOYER",
           "src": "images/lebar-8-foyer.jpg",
-          "hotspots": [],
+          "hotspots": [
+            {
+              "lat": -25.6,
+              "lon": 147.5,
+              "target": "LIVINGROOM & DININGROOM"
+            }
+          ],
           "plan": {
             "floor": "lantai-1",
             "x": 0.8063,
@@ -144,7 +150,13 @@
         {
           "name": "BEDROOM LT 2",
           "src": "images/lebar-8-bedroom-lt-2.jpg",
-          "hotspots": [],
+          "hotspots": [
+            {
+              "lat": -15.6,
+              "lon": 47.2,
+              "target": "LIBRARY"
+            }
+          ],
           "plan": {
             "floor": "lantai-2",
             "x": 0.6937,
@@ -155,7 +167,23 @@
         {
           "name": "LIVINGROOM & DININGROOM",
           "src": "images/lebar-8-livingroom-diningroom.jpg",
-          "hotspots": [],
+          "hotspots": [
+            {
+              "lat": -21.5,
+              "lon": 322.6,
+              "target": "FOYER"
+            },
+            {
+              "lat": 16.2,
+              "lon": 60.2,
+              "target": "LIBRARY"
+            },
+            {
+              "lat": -21.7,
+              "lon": 50.5,
+              "target": "BEDROOM LT 1"
+            }
+          ],
           "plan": {
             "floor": "lantai-1",
             "x": 0.581,
@@ -166,7 +194,13 @@
         {
           "name": "MASTER BEDROOM",
           "src": "images/lebar-8-master-bedroom.jpg",
-          "hotspots": [],
+          "hotspots": [
+            {
+              "lat": -22.6,
+              "lon": 59.8,
+              "target": "LIBRARY"
+            }
+          ],
           "plan": {
             "floor": "lantai-2",
             "x": 0.5949,
@@ -177,7 +211,13 @@
         {
           "name": "BEDROOM LT 1",
           "src": "images/lebar-8-bedroom-lt-1.jpg",
-          "hotspots": [],
+          "hotspots": [
+            {
+              "lat": -32.2,
+              "lon": 53.3,
+              "target": "LIVINGROOM & DININGROOM"
+            }
+          ],
           "plan": {
             "floor": "lantai-1",
             "x": 0.4111,
@@ -188,7 +228,23 @@
         {
           "name": "LIBRARY",
           "src": "images/lebar-8-library.jpg",
-          "hotspots": [],
+          "hotspots": [
+            {
+              "lat": -29.2,
+              "lon": 21.8,
+              "target": "LIVINGROOM & DININGROOM"
+            },
+            {
+              "lat": -27.8,
+              "lon": 296.7,
+              "target": "MASTER BEDROOM"
+            },
+            {
+              "lat": -26.5,
+              "lon": 256.1,
+              "target": "BEDROOM LT 2"
+            }
+          ],
           "plan": {
             "floor": "lantai-2",
             "x": 0.2628,
