@@ -5,39 +5,89 @@
       "id": "proyek-1",
       "title": "LEBAR 7",
       "thumb": "images/proyek-1-thumb.jpg",
-      "thumbV": 1795398186148,
+      "thumbV": 1796107746048,
       "thumbAuto": true,
-      "thumbFrom": "images/proyek-1-br-l1a.png",
+      "thumbFrom": "images/proyek-1-livingroom-l1.jpg",
+      "plans": [
+        {
+          "id": "lantai-1",
+          "label": "Lantai 1",
+          "src": "images/proyek-1-denah-lantai-1.jpg",
+          "v": 1796107740262
+        },
+        {
+          "id": "lantai-2",
+          "label": "Lantai 2",
+          "src": "images/proyek-1-denah-lantai-2.jpg",
+          "v": 1796107743277
+        }
+      ],
       "scenes": [
         {
-          "name": "BR L1A",
-          "src": "images/proyek-1-br-l1a.png",
-          "hotspots": []
+          "name": "LIVINGROOM L1",
+          "src": "images/proyek-1-livingroom-l1.jpg",
+          "hotspots": [],
+          "plan": {
+            "floor": "lantai-1",
+            "x": 0.3933,
+            "y": 0.6059,
+            "heading": 127.9
+          }
         },
         {
-          "name": "BR L2 A",
-          "src": "images/proyek-1-br-l2-a.png",
-          "hotspots": []
+          "name": "MASTERBEDROOM",
+          "src": "images/proyek-1-masterbedroom.jpg",
+          "hotspots": [],
+          "plan": {
+            "floor": "lantai-2",
+            "x": 0.7668,
+            "y": 0.6026,
+            "heading": 86.4
+          }
         },
         {
-          "name": "LIV 1 B",
-          "src": "images/proyek-1-liv-1-b.png",
-          "hotspots": []
+          "name": "BEDROOM L1",
+          "src": "images/proyek-1-bedroom-l1.jpg",
+          "hotspots": [],
+          "plan": {
+            "floor": "lantai-1",
+            "x": 0.1285,
+            "y": 0.2375,
+            "heading": 90.2
+          }
         },
         {
-          "name": "WR L2 A",
-          "src": "images/proyek-1-wr-l2-a.png",
-          "hotspots": []
+          "name": "BEDROOM L2",
+          "src": "images/proyek-1-bedroom-l2.jpg",
+          "hotspots": [],
+          "plan": {
+            "floor": "lantai-2",
+            "x": 0.3893,
+            "y": 0.2376,
+            "heading": 354.3
+          }
         },
         {
-          "name": "LIV 2 C",
-          "src": "images/proyek-1-liv-2-c.png",
-          "hotspots": []
+          "name": "LIVINGROOM L2",
+          "src": "images/proyek-1-livingroom-l2.jpg",
+          "hotspots": [],
+          "plan": {
+            "floor": "lantai-2",
+            "x": 0.3794,
+            "y": 0.4452,
+            "heading": 359.3
+          }
         },
         {
-          "name": "MB A",
-          "src": "images/proyek-1-mb-a.png",
-          "hotspots": []
+          "name": "WORKING ROOM",
+          "src": "images/proyek-1-working-room.jpg",
+          "hotspots": [],
+          "plan": {
+            "floor": "lantai-2",
+            "x": 0.4802,
+            "y": 0.376,
+            "heading": 143.3
+          }
         }
       ]
     },
