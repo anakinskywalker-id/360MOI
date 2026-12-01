@@ -26,7 +26,18 @@
         {
           "name": "LIVINGROOM L1",
           "src": "images/proyek-1-livingroom-l1.jpg",
-          "hotspots": [],
+          "hotspots": [
+            {
+              "lat": -12,
+              "lon": 135.6,
+              "target": "BEDROOM L1"
+            },
+            {
+              "lat": 30.2,
+              "lon": 53.1,
+              "target": "LIVINGROOM L2"
+            }
+          ],
           "plan": {
             "floor": "lantai-1",
             "x": 0.3933,
@@ -37,7 +48,13 @@
         {
           "name": "MASTERBEDROOM",
           "src": "images/proyek-1-masterbedroom.jpg",
-          "hotspots": [],
+          "hotspots": [
+            {
+              "lat": -22.7,
+              "lon": 128.7,
+              "target": "LIVINGROOM L2"
+            }
+          ],
           "plan": {
             "floor": "lantai-2",
             "x": 0.7668,
@@ -48,7 +65,13 @@
         {
           "name": "BEDROOM L1",
           "src": "images/proyek-1-bedroom-l1.jpg",
-          "hotspots": [],
+          "hotspots": [
+            {
+              "lat": -18.3,
+              "lon": 318.9,
+              "target": "LIVINGROOM L1"
+            }
+          ],
           "plan": {
             "floor": "lantai-1",
             "x": 0.1285,
@@ -59,7 +82,13 @@
         {
           "name": "BEDROOM L2",
           "src": "images/proyek-1-bedroom-l2.jpg",
-          "hotspots": [],
+          "hotspots": [
+            {
+              "lat": -30.2,
+              "lon": 76.4,
+              "target": "LIVINGROOM L2"
+            }
+          ],
           "plan": {
             "floor": "lantai-2",
             "x": 0.3893,
@@ -70,7 +99,28 @@
         {
           "name": "LIVINGROOM L2",
           "src": "images/proyek-1-livingroom-l2.jpg",
-          "hotspots": [],
+          "hotspots": [
+            {
+              "lat": -29.6,
+              "lon": 286.3,
+              "target": "WORKING ROOM"
+            },
+            {
+              "lat": -16.6,
+              "lon": 262.6,
+              "target": "BEDROOM L2"
+            },
+            {
+              "lat": -20.1,
+              "lon": 81.6,
+              "target": "MASTERBEDROOM"
+            },
+            {
+              "lat": -25.1,
+              "lon": 228.6,
+              "target": "LIVINGROOM L1"
+            }
+          ],
           "plan": {
             "floor": "lantai-2",
             "x": 0.3794,
@@ -81,7 +131,23 @@
         {
           "name": "WORKING ROOM",
           "src": "images/proyek-1-working-room.jpg",
-          "hotspots": [],
+          "hotspots": [
+            {
+              "lat": -24,
+              "lon": 44.3,
+              "target": "LIVINGROOM L1"
+            },
+            {
+              "lat": -31.2,
+              "lon": 7.7,
+              "target": "LIVINGROOM L2"
+            },
+            {
+              "lat": -33.4,
+              "lon": 89.2,
+              "target": "BEDROOM L2"
+            }
+          ],
           "plan": {
             "floor": "lantai-2",
             "x": 0.4802,
