@@ -122,7 +122,13 @@
         {
           "name": "ATTIC ROOM",
           "src": "images/lebar-8-attic-room.jpg",
-          "hotspots": [],
+          "hotspots": [
+            {
+              "lat": -31.9,
+              "lon": 345.2,
+              "target": "LIBRARY"
+            }
+          ],
           "plan": {
             "floor": "lantai-3",
             "x": 0.417,
@@ -243,6 +249,11 @@
               "lat": -26.5,
               "lon": 256.1,
               "target": "BEDROOM LT 2"
+            },
+            {
+              "lat": 12.6,
+              "lon": 27.2,
+              "target": "ATTIC ROOM"
             }
           ],
           "plan": {
