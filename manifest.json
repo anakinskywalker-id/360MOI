@@ -95,44 +95,106 @@
       "id": "lebar-8",
       "title": "LEBAR 8",
       "thumb": "images/lebar-8-thumb.jpg",
-      "thumbV": 1795589428796,
+      "thumbV": 1796109197715,
       "thumbAuto": true,
-      "thumbFrom": "images/lebar-8-lib-1.png",
+      "thumbFrom": "images/lebar-8-attic-room.jpg",
+      "plans": [
+        {
+          "id": "lantai-1",
+          "label": "Lantai 1",
+          "src": "images/lebar-8-denah-lantai-1.jpg",
+          "v": 1796109189188
+        },
+        {
+          "id": "lantai-2",
+          "label": "Lantai 2",
+          "src": "images/lebar-8-denah-lantai-2.jpg",
+          "v": 1796109192137
+        },
+        {
+          "id": "lantai-3",
+          "label": "Lantai 3",
+          "src": "images/lebar-8-denah-lantai-3.jpg",
+          "v": 1796109195111
+        }
+      ],
       "scenes": [
         {
-          "name": "LIB 1",
-          "src": "images/lebar-8-lib-1.png",
-          "hotspots": []
+          "name": "ATTIC ROOM",
+          "src": "images/lebar-8-attic-room.jpg",
+          "hotspots": [],
+          "plan": {
+            "floor": "lantai-3",
+            "x": 0.417,
+            "y": 0.4828,
+            "heading": 176.8
+          }
         },
         {
-          "name": "LIV 1 A",
-          "src": "images/lebar-8-liv-1-a.png",
-          "hotspots": []
+          "name": "FOYER",
+          "src": "images/lebar-8-foyer.jpg",
+          "hotspots": [],
+          "plan": {
+            "floor": "lantai-1",
+            "x": 0.8063,
+            "y": 0.5064,
+            "heading": 75.3
+          }
         },
         {
-          "name": "MB 1",
-          "src": "images/lebar-8-mb-1.png",
-          "hotspots": []
+          "name": "BEDROOM LT 2",
+          "src": "images/lebar-8-bedroom-lt-2.jpg",
+          "hotspots": [],
+          "plan": {
+            "floor": "lantai-2",
+            "x": 0.6937,
+            "y": 0.3459,
+            "heading": 84.4
+          }
         },
         {
-          "name": "BR L1 C",
-          "src": "images/lebar-8-br-l1-c.png",
-          "hotspots": []
+          "name": "LIVINGROOM & DININGROOM",
+          "src": "images/lebar-8-livingroom-diningroom.jpg",
+          "hotspots": [],
+          "plan": {
+            "floor": "lantai-1",
+            "x": 0.581,
+            "y": 0.3765,
+            "heading": 80
+          }
         },
         {
-          "name": "BR L2 A",
-          "src": "images/lebar-8-br-l2-a.png",
-          "hotspots": []
+          "name": "MASTER BEDROOM",
+          "src": "images/lebar-8-master-bedroom.jpg",
+          "hotspots": [],
+          "plan": {
+            "floor": "lantai-2",
+            "x": 0.5949,
+            "y": 0.5828,
+            "heading": 176
+          }
         },
         {
-          "name": "FOYER ALT C",
-          "src": "images/lebar-8-foyer-alt-c.png",
-          "hotspots": []
+          "name": "BEDROOM LT 1",
+          "src": "images/lebar-8-bedroom-lt-1.jpg",
+          "hotspots": [],
+          "plan": {
+            "floor": "lantai-1",
+            "x": 0.4111,
+            "y": 0.4885,
+            "heading": 221.9
+          }
         },
         {
-          "name": "ATTIC1",
-          "src": "images/lebar-8-attic1.png",
-          "hotspots": []
+          "name": "LIBRARY",
+          "src": "images/lebar-8-library.jpg",
+          "hotspots": [],
+          "plan": {
+            "floor": "lantai-2",
+            "x": 0.2628,
+            "y": 0.4164,
+            "heading": 96.4
+          }
         }
       ]
     }
