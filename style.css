@@ -173,6 +173,24 @@
   }
   .scene-item:hover .remove{ opacity: 1; }
   .scene-item .remove:hover{ color: var(--amber); }
+  .scene-item .rename{
+    position:absolute; top:3px; right:23px;
+    width:16px; height:16px;
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--mono); font-size: 11px;
+    color: var(--text-dim);
+    background: rgba(20,18,15,0.7);
+    border-radius: 2px;
+    opacity: 0;
+    transition: opacity 0.15s ease, color 0.15s ease;
+  }
+  .scene-item:hover .rename{ opacity: 1; }
+  .scene-item .rename:hover{ color: var(--amber); }
+  /* Layar sentuh tidak punya hover: tombol admin harus selalu terlihat */
+  @media (hover: none){
+    .scene-item .remove, .scene-item .rename{ opacity: 1; width: 22px; height: 22px; font-size: 13px; }
+    .scene-item .rename{ right: 29px; }
+  }
   .scene-item.active{ border-color: var(--amber); }
   .scene-item.active .label{ color: var(--amber); }
 
@@ -746,4 +764,142 @@
     .project-title{ font-size: 12px; padding: 10px 11px; }
     .project-initial{ font-size: 32px; }
     #backBtn{ top: 40px; left: 10px; }
+  }
+
+  /* Modal ganti nama ruangan */
+  #spotModal{
+    position:absolute; inset:0;
+    background: rgba(10,9,7,0.82);
+    display:none; align-items:center; justify-content:center;
+    z-index: 40;
+  }
+  #spotModal.on{ display:flex; }
+  #spotModalBox{
+    width: min(360px, 90vw);
+    background: var(--panel);
+    border: 1px solid var(--line); border-radius: 4px;
+    padding: 18px;
+    display:flex; flex-direction:column; gap:12px;
+  }
+  #spotModalBox h3{
+    margin:0; font-family: var(--mono); font-size:12px;
+    letter-spacing:0.08em; color: var(--amber); text-transform:uppercase; font-weight:500;
+  }
+  #spotModalBox input[type="text"]{
+    width:100%; background:#100e0b; color: var(--text);
+    border: 1px solid var(--line); border-radius:3px;
+    font-family: var(--sans); font-size: 13px; padding: 9px 10px;
+  }
+  #spotModalBox input[type="text"]:focus{ outline:none; border-color: var(--amber-dim); }
+  .sm-note{ font-family: var(--mono); font-size: 11px; color: var(--text-dim); line-height: 1.5; }
+  #spotModalError{ font-family: var(--mono); font-size: 11px; color:#c85c4a; min-height: 14px; }
+  #spotModalActions{ display:flex; justify-content:flex-end; gap:8px; }
+
+  /* ---------- Denah (floor plan) ---------- */
+  #planWidget{
+    position:absolute; top: 60px; right: 16px; z-index: 24;
+    width: min(190px, 40vw);
+    display:none; flex-direction:column; gap:6px;
+    padding: 6px;
+    background: rgba(20,18,15,0.9);
+    border: 1px solid var(--line); border-radius: 4px;
+    transition: width 0.2s ease;
+  }
+  #planWidget.expanded{ width: min(520px, 88vw); }
+  .plan-bar{ display:flex; align-items:center; gap:6px; }
+  .plan-tabs{ display:flex; gap:4px; flex-wrap:wrap; min-width:0; }
+  .plan-tab, .plan-tab-label{
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em;
+    padding: 2px 7px; border-radius: 3px;
+  }
+  .plan-tab{ background: transparent; border: 1px solid var(--line); color: var(--text-dim); cursor:pointer; }
+  .plan-tab:hover{ color: var(--text); }
+  .plan-tab.active{ border-color: var(--amber); color: var(--amber); }
+  .plan-tab-label{ color: var(--text-dim); padding-left: 0; }
+  .plan-tools{ display:flex; gap:4px; margin-left:auto; flex-shrink:0; }
+  .plan-btn{
+    min-width: 22px; height: 22px; padding: 0 4px;
+    display:inline-flex; align-items:center; justify-content:center;
+    font-family: var(--mono); font-size: 12px; line-height:1;
+    color: var(--text-dim); background: rgba(15,13,10,0.85);
+    border: 1px solid var(--line); border-radius: 3px; cursor:pointer;
+  }
+  .plan-btn:hover{ border-color: var(--amber-dim); color: var(--amber); }
+  .plan-btn.active{ border-color: var(--amber); color: var(--amber); }
+  .plan-btn.wide{ padding: 0 8px; font-size: 10px; }
+  .plan-adminbar{ display:none; flex-wrap:wrap; gap:6px; align-items:center; }
+  .plan-hint{ flex-basis:100%; font-family: var(--mono); font-size: 10px; line-height: 1.5; color: var(--text-dim); }
+  .plan-stage{ position:relative; width:100%; line-height:0; background:#fff; border-radius:2px; overflow:hidden; }
+  #planImg{ display:block; width:100%; height:auto; user-select:none; -webkit-user-drag:none; }
+  #planWidget.placing .plan-stage{ cursor: crosshair; outline: 1px dashed var(--amber); outline-offset: -1px; }
+  .plan-dots{ position:absolute; inset:0; pointer-events:none; }
+  .plan-dot{
+    position:absolute; width:12px; height:12px; margin:-6px 0 0 -6px;
+    border-radius:50%; background:#7a6a55; border:2px solid #fff;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.45);
+    pointer-events:auto; cursor:pointer;
+  }
+  .plan-dot:hover{ background: var(--amber-dim); }
+  .plan-dot.active{
+    width:14px; height:14px; margin:-7px 0 0 -7px; z-index:2;
+    background: var(--amber);
+    animation: plan-pulse 1.8s ease-out infinite;
+  }
+  @keyframes plan-pulse{
+    0%   { box-shadow: 0 0 0 0 rgba(201,136,79,0.65); }
+    100% { box-shadow: 0 0 0 12px rgba(201,136,79,0); }
+  }
+  /* Kerucut arah pandang: ditaruh di titik aktif, diputar lewat JS (rotate) */
+  .plan-cone{
+    position:absolute; left:50%; top:50%;
+    width: 64px; height: 64px; margin: -32px 0 0 -32px;
+    pointer-events:none; will-change: transform;
+    background: conic-gradient(from -32deg at 50% 50%, rgba(201,136,79,0.85) 0deg, rgba(201,136,79,0.85) 64deg, transparent 64deg);
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0, #000 14%, transparent 72%);
+    mask-image: radial-gradient(circle at 50% 50%, #000 0, #000 14%, transparent 72%);
+  }
+  .plan-empty{ font-family: var(--mono); font-size: 10px; color: var(--text-dim); line-height: 1.5; padding: 4px; }
+
+  #stage.landing #planWidget,
+  #stage.ui-hidden #planWidget{ display:none !important; }
+
+  /* Modal kelola denah */
+  #planModal{
+    position:absolute; inset:0;
+    background: rgba(10,9,7,0.82);
+    display:none; align-items:center; justify-content:center;
+    z-index: 40;
+  }
+  #planModal.on{ display:flex; }
+  #planModalBox{
+    width: min(480px, 92vw); max-height: 86vh; overflow-y:auto;
+    background: var(--panel);
+    border: 1px solid var(--line); border-radius: 4px;
+    padding: 18px;
+    display:flex; flex-direction:column; gap:12px;
+  }
+  #planModalBox h3{
+    margin:0; font-family: var(--mono); font-size:12px;
+    letter-spacing:0.08em; color: var(--amber); text-transform:uppercase; font-weight:500;
+  }
+  #planList{ display:flex; flex-direction:column; gap:8px; }
+  .plan-row{ display:flex; align-items:center; gap:6px; }
+  .plan-row-thumb{
+    width: 64px; height: 44px; flex-shrink:0;
+    background:#fff; border:1px solid var(--line); border-radius:3px; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .plan-row-thumb img{ width:100%; height:100%; object-fit:contain; display:block; }
+  .plan-row input[type="text"]{
+    flex:1; min-width:0; background:#100e0b; color: var(--text);
+    border:1px solid var(--line); border-radius:3px;
+    font-family: var(--sans); font-size: 13px; padding: 7px 9px;
+  }
+  .plan-row input[type="text"]:focus{ outline:none; border-color: var(--amber-dim); }
+  #planModalError{ font-family: var(--mono); font-size: 11px; color:#c85c4a; min-height: 14px; }
+  #planModalActions{ display:flex; justify-content:flex-end; gap:8px; }
+
+  @media (max-width: 760px){
+    #planWidget{ top: 52px; right: 10px; width: min(132px, 36vw); }
+    #planWidget.expanded{ width: min(92vw, 520px); right: 4vw; }
   }
