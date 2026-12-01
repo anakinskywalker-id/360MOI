@@ -118,7 +118,7 @@
     for(var j = 0; j <= lonSeg; j++){
       var phi = (j / lonSeg) * Math.PI * 2; // 0..2PI
       var sinP = Math.sin(phi), cosP = Math.cos(phi);
-      var x = -radius * sinT * cosP;
+      var x = radius * sinT * cosP; // tanpa tanda minus: bola dilihat dari DALAM, supaya gambar tidak terpantul kiri-kanan
       var y = radius * cosT;
       var z = radius * sinT * sinP;
       positions.push(x, y, z);
@@ -221,7 +221,7 @@
     var theta = (90 - latDeg) * Math.PI / 180;
     var phi = lonDeg * Math.PI / 180;
     return {
-      x: -r * Math.sin(theta) * Math.cos(phi),
+      x: r * Math.sin(theta) * Math.cos(phi),
       y: r * Math.cos(theta),
       z: r * Math.sin(theta) * Math.sin(phi)
     };
@@ -230,7 +230,7 @@
   function latLonFromDir(dir){
     var d = vecNormalize(dir);
     var theta = Math.acos(Math.max(-1, Math.min(1, d.y)));
-    var phi = Math.atan2(d.z, -d.x);
+    var phi = Math.atan2(d.z, d.x);
     if(phi < 0) phi += Math.PI * 2;
     return { lat: 90 - theta * 180/Math.PI, lon: phi * 180/Math.PI };
   }
@@ -495,6 +495,7 @@
 
   function renderScenePanel(){
     scenePanel.innerHTML = '';
+    var admin = MODE_EDITOR && isAdminLoggedIn(); // ubah/hapus ruangan: khusus admin
     scenes.forEach(function(scene, i){
       var item = document.createElement('div');
       item.className = 'scene-item' + (i === activeSceneIndex ? ' active' : '');
@@ -516,33 +517,44 @@
       var remove = document.createElement('div');
       remove.className = 'remove';
       remove.textContent = '✕';
-      remove.title = 'Hapus spot';
+      remove.title = 'Hapus ruangan';
       remove.addEventListener('click', function(ev){
         ev.stopPropagation();
         removeScene(i);
       });
 
+      var rename = document.createElement('div');
+      rename.className = 'rename';
+      rename.textContent = '✎';
+      rename.title = 'Ganti nama ruangan';
+      rename.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        openSpotModal(scene);
+      });
+
       var label = document.createElement('div');
       label.className = 'label';
       label.textContent = scene.name;
-      label.title = 'Klik dua kali untuk ganti nama';
-      label.addEventListener('dblclick', function(ev){
-        ev.stopPropagation();
-        var newName = prompt('Nama spot:', scene.name);
-        if(newName && newName.trim()){
-          scene.name = newName.trim();
-          renderScenePanel();
-        }
-      });
+      if(admin){
+        label.title = 'Klik dua kali (atau tombol ✎) untuk ganti nama';
+        label.addEventListener('dblclick', function(ev){
+          ev.stopPropagation();
+          openSpotModal(scene);
+        });
+      }
 
       thumb.appendChild(idx);
-      thumb.appendChild(remove);
+      if(admin){
+        thumb.appendChild(rename);
+        thumb.appendChild(remove);
+      }
       item.appendChild(thumb);
       item.appendChild(label);
       item.addEventListener('click', function(){ switchScene(i); });
 
       scenePanel.appendChild(item);
     });
+    if(typeof refreshPlan === 'function') refreshPlan();
   }
 
   function switchScene(i){
@@ -1106,6 +1118,11 @@
           };
         });
       }
+      var sp = normalizeScenePlan(s.plan);
+      if(sp && currentPlans().some(function(f){ return f.id === sp.floor; })){
+        out.plan = { floor: sp.floor, x: Math.round(sp.x * 10000) / 10000, y: Math.round(sp.y * 10000) / 10000 };
+        if(typeof sp.heading === 'number') out.plan.heading = Math.round(sp.heading * 10) / 10;
+      }
       return out;
     });
   }
@@ -1179,6 +1196,7 @@
       adminKeyBtn.title = isAdminLoggedIn() ? 'Logout Admin' : 'Login Admin';
     }
     if(typeof renderProjectsPage === 'function') renderProjectsPage();
+    if(currentProjectId) renderScenePanel();
   }
 
   if(adminKeyBtn){
@@ -1371,6 +1389,7 @@
         thumbV: typeof p.thumbV === 'number' ? p.thumbV : undefined,
         thumbAuto: p.thumbAuto !== false,
         thumbFrom: typeof p.thumbFrom === 'string' ? p.thumbFrom : undefined,
+        plans: normalizePlans(p.plans),
         scenes: Array.isArray(p.scenes) ? p.scenes : []
       });
     });
@@ -1395,6 +1414,7 @@
     var set = new Set();
     projects.forEach(function(p){
       if(p.thumb) set.add(p.thumb);
+      (p.plans || []).forEach(function(f){ if(f && f.src) set.add(f.src); });
       addScenePaths(set, p.scenes);
     });
     return set;
@@ -1406,6 +1426,7 @@
     var set = new Set();
     projectsData.projects.forEach(function(p){
       if(p.thumb) set.add(p.thumb);
+      (p.plans || []).forEach(function(f){ if(f && f.src) set.add(f.src); });
       if(p.id === currentProjectId) addScenePaths(set, scenes);
       else addScenePaths(set, p.scenes);
     });
@@ -1428,6 +1449,12 @@
         if(p.thumb){ o.thumb = p.thumb; if(p.thumbV) o.thumbV = p.thumbV; }
         o.thumbAuto = p.thumbAuto !== false;
         if(p.thumbFrom) o.thumbFrom = p.thumbFrom;
+        var planList = (p.plans || []).filter(function(f){ return f.src; }).map(function(f){
+          var r = { id: f.id, label: f.label, src: f.src };
+          if(f.v) r.v = f.v;
+          return r;
+        });
+        if(planList.length) o.plans = planList;
         o.scenes = (p.id === currentProjectId) ? buildManifestJSON() : p.scenes;
         return o;
       })
@@ -1559,6 +1586,455 @@
     });
   }
 
+  // ---------- Ganti nama ruangan ----------
+  function sameName(a, b){
+    return String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+  }
+
+  // Hotspot menunjuk ruangan lewat NAMA-nya, jadi saat nama berubah semua
+  // hotspot yang menuju nama lama ikut diperbarui (kalau tidak, linknya putus).
+  function renameScene(scene, rawName){
+    var name = String(rawName || '').trim().replace(/\s+/g, ' ');
+    if(!name) return { ok: false, error: 'Nama ruangan tidak boleh kosong.' };
+    if(name.length > 60) return { ok: false, error: 'Nama ruangan maksimal 60 karakter.' };
+    for(var i = 0; i < scenes.length; i++){
+      if(scenes[i] !== scene && sameName(scenes[i].name, name)){
+        return { ok: false, error: 'Sudah ada ruangan lain bernama "' + scenes[i].name + '". Pilih nama yang berbeda.' };
+      }
+    }
+    var oldName = scene.name;
+    if(oldName === name) return { ok: true, changed: false, updatedHotspots: 0 };
+    var updated = 0;
+    scenes.forEach(function(s){
+      (s.hotspots || []).forEach(function(h){
+        if(sameName(h.target, oldName)){ h.target = name; updated++; }
+      });
+    });
+    scene.name = name;
+    return { ok: true, changed: true, updatedHotspots: updated };
+  }
+
+  var sm = {};          // elemen modal ganti nama
+  var spotDraft = null; // ruangan yang sedang diganti namanya
+
+  function createSpotModal(){
+    sm.modal = mk('div'); sm.modal.id = 'spotModal';
+    sm.form = mk('form'); sm.form.id = 'spotModalBox';
+    sm.heading = mk('h3', '', 'Ganti Nama Ruangan');
+    sm.input = mk('input'); sm.input.type = 'text'; sm.input.maxLength = 60; sm.input.id = 'spotNameInput';
+    sm.input.placeholder = 'Misal: Ruang Tamu';
+    sm.note = mk('div', 'sm-note', 'Hotspot yang menuju ruangan ini ikut diperbarui otomatis. Nama file foto tidak berubah.');
+    sm.error = mk('div'); sm.error.id = 'spotModalError';
+    var actions = mk('div'); actions.id = 'spotModalActions';
+    sm.cancelBtn = mk('button', 'btn', 'Batal'); sm.cancelBtn.type = 'button';
+    sm.saveBtn = mk('button', 'btn', 'Simpan'); sm.saveBtn.type = 'submit';
+    actions.appendChild(sm.cancelBtn); actions.appendChild(sm.saveBtn);
+    sm.form.appendChild(sm.heading); sm.form.appendChild(sm.input); sm.form.appendChild(sm.note);
+    sm.form.appendChild(sm.error); sm.form.appendChild(actions);
+    sm.modal.appendChild(sm.form);
+    stageNode.appendChild(sm.modal);
+
+    sm.cancelBtn.addEventListener('click', closeSpotModal);
+    sm.form.addEventListener('submit', function(e){ e.preventDefault(); submitSpotModal(); });
+    sm.input.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeSpotModal(); });
+  }
+
+  function openSpotModal(scene){
+    if(!(MODE_EDITOR && isAdminLoggedIn())) return;
+    if(currentProjectId && sceneLoadedCount < SCENE_MANIFEST.length){
+      alert('Ruangan lain masih dimuat. Tunggu sampai selesai supaya semua hotspot ikut diperbarui, lalu coba lagi.');
+      return;
+    }
+    spotDraft = scene;
+    sm.input.value = scene.name;
+    sm.error.textContent = '';
+    sm.modal.classList.add('on');
+    sm.input.focus();
+    if(sm.input.select) sm.input.select();
+  }
+
+  function closeSpotModal(){
+    sm.modal.classList.remove('on');
+    spotDraft = null;
+  }
+
+  function submitSpotModal(){
+    if(!spotDraft) return;
+    if(scenes.indexOf(spotDraft) === -1){ closeSpotModal(); return; }
+    var res = renameScene(spotDraft, sm.input.value);
+    if(!res.ok){ sm.error.textContent = res.error; return; }
+    closeSpotModal();
+    if(res.changed){
+      renderScenePanel();
+      rebuildHotspotMarkers();
+    }
+  }
+
+  // ======================================================================
+  // DENAH — beberapa denah (lantai) per proyek. Tiap ruangan punya satu
+  // titik di salah satu denah, plus (opsional) arah, sehingga denah
+  // menunjukkan lokasi dan arah pandang ruangan yang sedang dilihat.
+  //   project.plans = [ { id, label, src, v } ]
+  //   scene.plan    = { floor, x, y, heading }   (x,y = 0..1 dari lebar/tinggi gambar)
+  // ======================================================================
+  var PLAN_MAX_PX = 1600;
+  var planState = { floorId: null, placing: false, expanded: false, lastActive: null, lastCone: null };
+  var pw = {};              // elemen widget denah
+  var pl = {};              // elemen modal kelola denah
+  var pendingPlanOp = null;
+
+  function normDeg360(d){ d = d % 360; return d < 0 ? d + 360 : d; }
+
+  // Sudut kerucut di denah (searah jarum jam dari "atas denah"). Menambah yaw =
+  // menoleh ke kiri, jadi arahnya = heading - yaw. Saat yaw == heading, kerucut
+  // menunjuk lurus ke atas.
+  function planConeAngle(heading, yawNow){ return normalizeDeg180(heading - yawNow); }
+
+  function normalizePlans(list){
+    var out = [], seen = {};
+    (Array.isArray(list) ? list : []).forEach(function(f, i){
+      if(!f || typeof f !== 'object' || typeof f.src !== 'string' || !f.src) return;
+      var label = (typeof f.label === 'string' && f.label.trim()) ? f.label.trim().slice(0, 40) : ('Lantai ' + (i + 1));
+      var id = (typeof f.id === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,40}$/.test(f.id)) ? f.id : slugify(label).slice(0, 28);
+      var base = id, n = 1;
+      while(seen[id]) id = base + '-' + (++n);
+      seen[id] = true;
+      var fl = { id: id, label: label, src: f.src };
+      if(typeof f.v === 'number') fl.v = f.v;
+      out.push(fl);
+    });
+    return out;
+  }
+
+  function normalizeScenePlan(p){
+    if(!p || typeof p !== 'object') return undefined;
+    if(typeof p.floor !== 'string' || !p.floor) return undefined;
+    if(typeof p.x !== 'number' || typeof p.y !== 'number' || !isFinite(p.x) || !isFinite(p.y)) return undefined;
+    var out = { floor: p.floor, x: Math.min(1, Math.max(0, p.x)), y: Math.min(1, Math.max(0, p.y)) };
+    if(typeof p.heading === 'number' && isFinite(p.heading)) out.heading = normDeg360(p.heading);
+    return out;
+  }
+
+  function currentPlans(){
+    var p = currentProjectId ? findProject(currentProjectId) : null;
+    if(!p) return [];
+    if(!p.plans) p.plans = [];
+    return p.plans;
+  }
+
+  function planImgUrl(f){
+    if(f._preview) return f._preview;
+    return f.src ? (f.src + (f.v ? '?v=' + f.v : '')) : '';
+  }
+
+  function floorsWithImage(){
+    return currentPlans().filter(function(f){ return !!planImgUrl(f); });
+  }
+
+  function uniqueFloorId(plans, label){
+    var base = slugify(label).slice(0, 28) || 'lantai';
+    var id = base, n = 1;
+    while(plans.some(function(f){ return f.id === id; })) id = base + '-' + (++n);
+    return id;
+  }
+
+  // Denah dikecilkan (maks 1600px) dan diberi latar putih supaya ringan.
+  function processPlanImage(file){
+    return new Promise(function(resolve, reject){
+      var reader = new FileReader();
+      reader.onerror = function(){ reject(new Error('Gagal membaca gambar.')); };
+      reader.onload = function(){
+        var im = new Image();
+        im.onerror = function(){ reject(new Error('File itu bukan gambar yang valid.')); };
+        im.onload = function(){
+          var sz = sourceSize(im);
+          var scale = Math.min(1, PLAN_MAX_PX / Math.max(sz.w, sz.h));
+          var w = Math.max(1, Math.round(sz.w * scale)), h = Math.max(1, Math.round(sz.h * scale));
+          var c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          var ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(im, 0, 0, w, h);
+          canvasToBlob(c, 'image/jpeg', 0.88).then(function(blob){
+            resolve({ blob: blob, preview: URL.createObjectURL(blob) });
+          });
+        };
+        im.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ---------- Widget denah (terlihat oleh pengunjung) ----------
+  function createPlanUI(){
+    pw.root = mk('div'); pw.root.id = 'planWidget';
+    pw.root.style.display = 'none';
+
+    var bar = mk('div', 'plan-bar');
+    pw.tabs = mk('div', 'plan-tabs'); pw.tabs.id = 'planTabs';
+    var tools = mk('div', 'plan-tools');
+    pw.manageBtn = mk('button', 'plan-btn', '⚙'); pw.manageBtn.id = 'planManageBtn'; pw.manageBtn.type = 'button';
+    pw.manageBtn.title = 'Kelola denah (tambah/hapus lantai)';
+    pw.placeBtn = mk('button', 'plan-btn', '📍'); pw.placeBtn.id = 'planPlaceBtn'; pw.placeBtn.type = 'button';
+    pw.placeBtn.title = 'Atur titik ruangan ini di denah';
+    pw.expandBtn = mk('button', 'plan-btn', '⤢'); pw.expandBtn.id = 'planExpandBtn'; pw.expandBtn.type = 'button';
+    pw.expandBtn.title = 'Perbesar / perkecil denah';
+    tools.appendChild(pw.manageBtn); tools.appendChild(pw.placeBtn); tools.appendChild(pw.expandBtn);
+    bar.appendChild(pw.tabs); bar.appendChild(tools);
+
+    pw.adminBar = mk('div', 'plan-adminbar'); pw.adminBar.id = 'planAdminBar';
+    pw.hint = mk('div', 'plan-hint'); pw.hint.id = 'planHint';
+    pw.dirBtn = mk('button', 'plan-btn wide', '🧭 Atur arah'); pw.dirBtn.id = 'planDirBtn'; pw.dirBtn.type = 'button';
+    pw.delBtn = mk('button', 'plan-btn wide', '✕ Hapus titik'); pw.delBtn.id = 'planDelBtn'; pw.delBtn.type = 'button';
+    pw.adminBar.appendChild(pw.hint); pw.adminBar.appendChild(pw.dirBtn); pw.adminBar.appendChild(pw.delBtn);
+
+    pw.stage = mk('div', 'plan-stage'); pw.stage.id = 'planStage';
+    pw.img = mk('img'); pw.img.id = 'planImg'; pw.img.alt = 'Denah';
+    pw.dots = mk('div', 'plan-dots'); pw.dots.id = 'planDots';
+    pw.stage.appendChild(pw.img); pw.stage.appendChild(pw.dots);
+    pw.empty = mk('div', 'plan-empty', 'Belum ada denah. Klik ⚙ untuk menambah.'); pw.empty.id = 'planEmpty';
+
+    pw.root.appendChild(bar); pw.root.appendChild(pw.adminBar);
+    pw.root.appendChild(pw.stage); pw.root.appendChild(pw.empty);
+    stageNode.appendChild(pw.root);
+
+    pw.expandBtn.addEventListener('click', function(){ planState.expanded = !planState.expanded; refreshPlan(); });
+    pw.manageBtn.addEventListener('click', openPlanModal);
+
+    pw.placeBtn.addEventListener('click', function(){
+      if(!planState.placing){
+        if(!scenes[activeSceneIndex]){ alert('Buka salah satu ruangan dulu, lalu atur titiknya.'); return; }
+        if(!floorsWithImage().length){ alert('Tambahkan denah dulu lewat tombol ⚙.'); return; }
+        planState.placing = true;
+      } else {
+        planState.placing = false;
+      }
+      refreshPlan();
+    });
+
+    // Memasang / memindahkan titik ruangan yang sedang dilihat.
+    pw.stage.addEventListener('click', function(ev){
+      if(!planState.placing || !(MODE_EDITOR && isAdminLoggedIn())) return;
+      if(ev.target && /plan-dot|plan-cone/.test(String(ev.target.className))) return;
+      var s = scenes[activeSceneIndex];
+      var f = planState.floorId;
+      if(!s || !f) return;
+      var r = pw.img.getBoundingClientRect();
+      if(!r.width || !r.height) return;
+      var x = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
+      var y = Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height));
+      var keepHeading = (s.plan && typeof s.plan.heading === 'number') ? s.plan.heading : undefined;
+      s.plan = { floor: f, x: x, y: y };
+      if(keepHeading !== undefined) s.plan.heading = keepHeading;
+      refreshPlan();
+    });
+
+    // Arah: admin memutar tampilan 360 sampai menghadap "atas denah", lalu menekan ini.
+    pw.dirBtn.addEventListener('click', function(){
+      var s = scenes[activeSceneIndex];
+      if(!s || !s.plan){ alert('Pasang titik ruangan ini di denah dulu (klik pada denah).'); return; }
+      s.plan.heading = normDeg360(yaw);
+      refreshPlan();
+    });
+    pw.delBtn.addEventListener('click', function(){
+      var s = scenes[activeSceneIndex];
+      if(!s || !s.plan) return;
+      delete s.plan;
+      refreshPlan();
+    });
+  }
+
+  function refreshPlan(){
+    if(!pw.root) return;
+    var proj = currentProjectId ? findProject(currentProjectId) : null;
+    var admin = MODE_EDITOR && isAdminLoggedIn();
+    var floors = proj ? floorsWithImage() : [];
+    var placedAny = scenes.some(function(s){
+      return s.plan && floors.some(function(f){ return f.id === s.plan.floor; });
+    });
+    var visible = !!proj && ((floors.length > 0 && placedAny) || admin);
+    pw.root.style.display = visible ? 'flex' : 'none';
+    if(!visible){ planState.placing = false; pw.cone = null; return; }
+    if(!admin) planState.placing = false;
+
+    var active = scenes[activeSceneIndex] || null;
+    if(active !== planState.lastActive){
+      planState.lastActive = active;
+      if(active && active.plan && floors.some(function(f){ return f.id === active.plan.floor; })) planState.floorId = active.plan.floor;
+    }
+    if(!floors.some(function(f){ return f.id === planState.floorId; })) planState.floorId = floors.length ? floors[0].id : null;
+
+    pw.root.className = ((planState.expanded || planState.placing) ? 'expanded' : '') + (planState.placing ? ' placing' : '') + (admin ? ' admin' : '');
+    pw.manageBtn.style.display = admin ? '' : 'none';
+    pw.placeBtn.style.display = admin ? '' : 'none';
+    pw.placeBtn.classList.toggle('active', planState.placing);
+    pw.adminBar.style.display = (admin && planState.placing) ? 'flex' : 'none';
+
+    pw.tabs.innerHTML = '';
+    if(floors.length > 1){
+      floors.forEach(function(f){
+        var b = mk('button', 'plan-tab' + (f.id === planState.floorId ? ' active' : ''), f.label);
+        b.type = 'button';
+        b.addEventListener('click', function(){ planState.floorId = f.id; refreshPlan(); });
+        pw.tabs.appendChild(b);
+      });
+    } else if(floors.length === 1){
+      pw.tabs.appendChild(mk('span', 'plan-tab-label', floors[0].label));
+    }
+
+    var cur = null;
+    floors.forEach(function(f){ if(f.id === planState.floorId) cur = f; });
+    pw.stage.style.display = cur ? '' : 'none';
+    pw.empty.style.display = (!cur && admin) ? '' : 'none';
+    var url = cur ? planImgUrl(cur) : '';
+    if(url && pw.imgSrc !== url){ pw.img.src = url; pw.imgSrc = url; }
+
+    pw.dots.innerHTML = '';
+    pw.cone = null; planState.lastCone = null;
+    if(cur){
+      scenes.forEach(function(s){
+        if(!s.plan || s.plan.floor !== cur.id) return;
+        var dot = mk('div', 'plan-dot' + (s === active ? ' active' : ''));
+        dot.style.left = (s.plan.x * 100) + '%';
+        dot.style.top = (s.plan.y * 100) + '%';
+        dot.title = s.name;
+        if(s === active && typeof s.plan.heading === 'number'){
+          var cone = mk('div', 'plan-cone');
+          dot.appendChild(cone);
+          pw.cone = cone;
+        }
+        dot.addEventListener('click', function(ev){
+          ev.stopPropagation();
+          var idx = scenes.indexOf(s);
+          if(idx !== -1 && idx !== activeSceneIndex) switchScene(idx);
+        });
+        pw.dots.appendChild(dot);
+      });
+    }
+    pw.hint.textContent = (planState.placing && active)
+      ? ('Klik denah untuk memasang titik "' + active.name + '". Untuk arah: putar tampilan 360 sampai menghadap ke ATAS denah, lalu klik "Atur arah".')
+      : '';
+    updatePlanCone();
+  }
+
+  // Dipanggil tiap frame: memutar kerucut mengikuti arah pandang.
+  function updatePlanCone(){
+    if(!pw.cone) return;
+    var s = scenes[activeSceneIndex];
+    if(!s || !s.plan || typeof s.plan.heading !== 'number') return;
+    var ang = planConeAngle(s.plan.heading, yaw);
+    if(planState.lastCone === null || Math.abs(ang - planState.lastCone) > 0.4){
+      pw.cone.style.transform = 'rotate(' + ang.toFixed(1) + 'deg)';
+      planState.lastCone = ang;
+    }
+  }
+
+  // ---------- Modal kelola denah (admin) ----------
+  function createPlanModal(){
+    pl.modal = mk('div'); pl.modal.id = 'planModal';
+    pl.box = mk('div'); pl.box.id = 'planModalBox';
+    pl.heading = mk('h3', '', 'Denah Proyek');
+    pl.note = mk('div', 'sm-note', 'Tambahkan denah tiap lantai (JPG/PNG). Gambar otomatis dikecilkan supaya ringan. Urutan di sini = urutan tab.');
+    pl.list = mk('div'); pl.list.id = 'planList';
+    pl.addBtn = mk('button', 'btn', '+ Tambah Lantai'); pl.addBtn.id = 'planAddBtn'; pl.addBtn.type = 'button';
+    pl.error = mk('div'); pl.error.id = 'planModalError';
+    var actions = mk('div'); actions.id = 'planModalActions';
+    pl.doneBtn = mk('button', 'btn', 'Selesai'); pl.doneBtn.type = 'button';
+    actions.appendChild(pl.doneBtn);
+    pl.box.appendChild(pl.heading); pl.box.appendChild(pl.note); pl.box.appendChild(pl.list);
+    pl.box.appendChild(pl.addBtn); pl.box.appendChild(pl.error); pl.box.appendChild(actions);
+    pl.modal.appendChild(pl.box);
+    stageNode.appendChild(pl.modal);
+
+    pl.fileInput = mk('input'); pl.fileInput.type = 'file'; pl.fileInput.accept = 'image/*';
+    pl.fileInput.id = 'planFileInput'; pl.fileInput.style.display = 'none';
+    stageNode.appendChild(pl.fileInput);
+
+    // .click() dipanggil LANGSUNG dari klik tombol (tanpa prompt() di antaranya)
+    // supaya jendela pilih file tidak diblokir browser.
+    pl.addBtn.addEventListener('click', function(){ pendingPlanOp = { type: 'add' }; pl.fileInput.click(); });
+    pl.doneBtn.addEventListener('click', function(){ pl.modal.classList.remove('on'); });
+    pl.fileInput.addEventListener('change', function(e){
+      var file = e.target.files && e.target.files[0];
+      pl.fileInput.value = '';
+      var op = pendingPlanOp; pendingPlanOp = null;
+      if(!file || !op || !currentProjectId) return;
+      pl.error.textContent = 'Memproses gambar…';
+      processPlanImage(file).then(function(res){
+        pl.error.textContent = '';
+        var plans = currentPlans();
+        if(op.type === 'add'){
+          var label = 'Lantai ' + (plans.length + 1);
+          plans.push({ id: uniqueFloorId(plans, label), label: label, _blob: res.blob, _preview: res.preview });
+        } else {
+          op.floor._blob = res.blob; op.floor._preview = res.preview;
+        }
+        metaDirty = true;
+        renderPlanList();
+        refreshPlan();
+      }).catch(function(err){ pl.error.textContent = err.message; });
+    });
+  }
+
+  function openPlanModal(){
+    if(!(MODE_EDITOR && isAdminLoggedIn()) || !currentProjectId) return;
+    pl.error.textContent = '';
+    renderPlanList();
+    pl.modal.classList.add('on');
+  }
+
+  function renderPlanList(){
+    pl.list.innerHTML = '';
+    var plans = currentPlans();
+    if(!plans.length) pl.list.appendChild(mk('div', 'sm-note', 'Belum ada denah.'));
+    plans.forEach(function(f, i){
+      var row = mk('div', 'plan-row');
+      var th = mk('div', 'plan-row-thumb');
+      var url = planImgUrl(f);
+      if(url){ var im = mk('img'); im.alt = ''; im.src = url; th.appendChild(im); }
+      var input = mk('input'); input.type = 'text'; input.maxLength = 40; input.value = f.label;
+      input.addEventListener('change', function(){
+        var v = input.value.trim().slice(0, 40);
+        if(!v){ input.value = f.label; return; }
+        if(v !== f.label){ f.label = v; metaDirty = true; refreshPlan(); }
+      });
+      function btn(text, title, fn){
+        var b = mk('button', 'plan-btn wide', text); b.type = 'button'; b.title = title;
+        b.addEventListener('click', fn);
+        return b;
+      }
+      row.appendChild(th); row.appendChild(input);
+      if(i > 0) row.appendChild(btn('↑', 'Geser ke atas', function(){ movePlan(i, -1); }));
+      if(i < plans.length - 1) row.appendChild(btn('↓', 'Geser ke bawah', function(){ movePlan(i, 1); }));
+      row.appendChild(btn('Ganti', 'Ganti gambar denah', function(){ pendingPlanOp = { type: 'replace', floor: f }; pl.fileInput.click(); }));
+      row.appendChild(btn('✕', 'Hapus lantai ini', function(){ deleteFloor(f); }));
+      pl.list.appendChild(row);
+    });
+  }
+
+  function movePlan(i, dir){
+    var plans = currentPlans(), j = i + dir;
+    if(j < 0 || j >= plans.length) return;
+    var tmp = plans[i]; plans[i] = plans[j]; plans[j] = tmp;
+    metaDirty = true;
+    renderPlanList();
+    refreshPlan();
+  }
+
+  function deleteFloor(f){
+    var affected = scenes.filter(function(s){ return s.plan && s.plan.floor === f.id; });
+    var msg = 'Hapus denah "' + f.label + '"?' + (affected.length ? '\n\n' + affected.length + ' titik ruangan di denah ini ikut dihapus.' : '') + '\n\nFile gambarnya baru dihapus dari GitHub saat Anda menekan "Simpan ke GitHub".';
+    if(!confirm(msg)) return;
+    affected.forEach(function(s){ delete s.plan; });
+    var plans = currentPlans();
+    var idx = plans.indexOf(f);
+    if(idx !== -1) plans.splice(idx, 1);
+    metaDirty = true;
+    renderPlanList();
+    refreshPlan();
+  }
+
   // ---------- Halaman daftar proyek ----------
   function createProjectsUI(){
     var brandEl = document.getElementById('loadingBrand');
@@ -1583,6 +2059,10 @@
     backBtnEl = mk('button', 'btn', '← Semua Proyek'); backBtnEl.id = 'backBtn';
     backBtnEl.addEventListener('click', leaveProjectInteractive);
     stageNode.appendChild(backBtnEl);
+
+    createSpotModal();
+    createPlanUI();
+    createPlanModal();
 
     // Modal tambah/ubah proyek
     pm.modal = mk('div'); pm.modal.id = 'projectModal';
@@ -1817,6 +2297,8 @@
     updateFovReadout();
     projectSnapshot = null;
     sceneLoadedCount = 0;
+    planState.placing = false; planState.lastActive = null; planState.floorId = null; planState.lastCone = null;
+    if(pw.root) pw.root.style.display = 'none';
   }
 
   function openProject(id, fromRoute){
@@ -1845,6 +2327,7 @@
       preloadManifest(token);
     }
     if(!fromRoute && location.hash !== '#/' + id) location.hash = '#/' + id;
+    refreshPlan();
   }
 
   function closeProject(fromRoute){
@@ -1855,6 +2338,7 @@
     hideLoadingScreen();
     if(!fromRoute && location.hash) history.pushState(null, '', location.pathname + location.search);
     renderProjectsPage();
+    refreshPlan();
   }
 
   function leaveProjectInteractive(){
@@ -1941,6 +2425,23 @@
           return githubPutFile(path, b64, 'Upload ' + path + ' lewat panel admin');
         }).then(function(){ job.apply(path); });
       });
+    });
+
+    tasks.push(function(){
+      var chain = Promise.resolve();
+      projectsData.projects.forEach(function(p){
+        (p.plans || []).forEach(function(f){
+          if(!f._blob) return;
+          chain = chain.then(function(){
+            var path = 'images/' + (p.id + '-denah-' + f.id).slice(0, 90) + '.jpg';
+            setProgress('Mengupload denah "' + f.label + '"…');
+            return fileToBase64(f._blob).then(function(b64){
+              return githubPutFile(path, b64, 'Denah ' + p.title + ' - ' + f.label + ' lewat panel admin');
+            }).then(function(){ f.src = path; f.v = Date.now(); f._blob = null; f._preview = null; });
+          });
+        });
+      });
+      return chain;
     });
 
     tasks.push(function(){
@@ -2124,7 +2625,8 @@
           name: entry.name,
           thumbSrc: media.thumbSrc, img: media.img, videoEl: media.videoEl,
           src: media.src, type: media.type,
-          hotspots: (entry.hotspots || []).slice()
+          plan: normalizeScenePlan(entry.plan),
+          hotspots: (entry.hotspots || []).map(function(h){ return { lat: h.lat, lon: h.lon, target: h.target }; }) // salinan, bukan objek bersama data mentah
         };
         insertSceneOrdered(scene, idx);
         initSceneMaterials(scene);
@@ -2356,6 +2858,7 @@
     var canvasRect = canvas.getBoundingClientRect();
     updateHotspotPositions(mvp, canvasRect.width, canvasRect.height);
     updateZonePositions(mvp, canvasRect.width, canvasRect.height);
+    updatePlanCone();
 
     requestAnimationFrame(render);
   }
