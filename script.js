@@ -394,6 +394,10 @@
     lastX = e.clientX; lastY = e.clientY;
     downX = e.clientX; downY = e.clientY;
     downTime = Date.now();
+    yawT = yaw; pitchT = pitch;                // "menangkap" gambar: berhenti meluncur di posisi sekarang
+    velYaw = 0; velPitch = 0; accYaw = 0; accPitch = 0;
+    lastSampleT = lastMoveT = evTime(e);
+    viewAnimating = true;
     canvas.classList.add('dragging');
     canvas.setPointerCapture(e.pointerId);
     hintEl.classList.add('hidden');
@@ -405,14 +409,34 @@
     lastX = e.clientX; lastY = e.clientY;
     if(gyroEnabled) return; // gyroscope sudah mengendalikan arah pandang
     var sensitivity = 0.0035 * (fov / 90);
-    yaw += dx * sensitivity * 60;
-    pitch -= dy * sensitivity * 60;
-    pitch = Math.max(-89, Math.min(89, pitch));
-    yaw = ((yaw % 360) + 360) % 360;
+    var dYaw = dx * sensitivity * 60, dPitch = -dy * sensitivity * 60;
+    yawT = normDeg360(yawT + dYaw);
+    pitchT = Math.max(-89, Math.min(89, pitchT + dPitch));
+    viewAnimating = true;
+    // Kecepatan (derajat/ms) dihitung dari gerakan terakhir, dihaluskan.
+    var t = evTime(e);
+    accYaw += dYaw; accPitch += dPitch;
+    var dtm = t - lastSampleT;
+    if(dtm >= 4){
+      if(dtm > 100){ velYaw = 0; velPitch = 0; }
+      else {
+        velYaw = velYaw * 0.5 + (accYaw / dtm) * 0.5;
+        velPitch = velPitch * 0.5 + (accPitch / dtm) * 0.5;
+      }
+      accYaw = 0; accPitch = 0; lastSampleT = t;
+    }
+    lastMoveT = t;
   });
   function endDrag(e){
     dragging = false;
     canvas.classList.remove('dragging');
+    if(e){
+      var tapMoved = Math.hypot(e.clientX - downX, e.clientY - downY);
+      var idleMs = evTime(e) - lastMoveT;
+      // Ketukan, atau berhenti dulu sebelum dilepas, atau pengguna minta gerak dikurangi: tidak meluncur.
+      if(tapMoved < 6 || idleMs > 90 || reducedMotion()){ velYaw = 0; velPitch = 0; }
+      else { velYaw = clampV(velYaw); velPitch = clampV(velPitch); }
+    }
     if(e && (editMode || zoneEditMode)){
       var moved = Math.hypot(e.clientX - downX, e.clientY - downY);
       if(moved < 6 && (Date.now() - downTime) < 600){
@@ -425,8 +449,65 @@
     }
   }
   canvas.addEventListener('pointerup', endDrag);
-  canvas.addEventListener('pointercancel', function(){ dragging = false; canvas.classList.remove('dragging'); });
-  canvas.addEventListener('pointerleave', function(){ if(dragging){ dragging = false; canvas.classList.remove('dragging'); } });
+  canvas.addEventListener('pointercancel', function(){ dragging = false; velYaw = 0; velPitch = 0; canvas.classList.remove('dragging'); });
+  canvas.addEventListener('pointerleave', function(){ if(dragging){ dragging = false; velYaw = 0; velPitch = 0; canvas.classList.remove('dragging'); } });
+
+  // ---------- Gerak halus & inersia saat memutar ----------
+  // Saat digeser, gambar mengikuti kursor dengan sedikit "licin"; saat dilepas
+  // ia terus meluncur lalu melambat pelan-pelan (seperti memutar bola dunia).
+  // Rasanya bisa diatur lewat empat angka ini:
+  var INERTIA_TAU = 300;  // ms: makin besar = meluncur makin lama sebelum berhenti
+  var SMOOTH_TAU = 55;    // ms: makin besar = gambar makin "licin" / tertinggal dari kursor (0 = kaku)
+  var V_MAX = 0.7;        // derajat/ms: batas kecepatan lemparan
+  var V_MIN = 0.004;      // derajat/ms: di bawah ini dianggap berhenti
+  var yawT = 0, pitchT = 0;               // arah yang dituju
+  var velYaw = 0, velPitch = 0;           // kecepatan luncur (derajat/ms)
+  var accYaw = 0, accPitch = 0, lastSampleT = 0, lastMoveT = 0;
+  var lastViewT = null, viewAnimating = false;
+
+  function reducedMotion(){
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function clampV(v){ return Math.max(-V_MAX, Math.min(V_MAX, v)); }
+  // Waktu kejadian pointer; jatuh ke jam internal kalau browser tidak memberi cap waktu yang masuk akal.
+  function evTime(e){
+    var now = nowMs();
+    return (e && typeof e.timeStamp === 'number' && Math.abs(e.timeStamp - now) < 5000) ? e.timeStamp : now;
+  }
+
+  // Dipanggil tiap frame. Tidak bergantung pada kecepatan layar (memakai selang waktu nyata).
+  function stepViewMotion(now){
+    if(now === undefined) now = nowMs();
+    var dt = (lastViewT === null) ? 16 : Math.min(50, Math.max(0, now - lastViewT));
+    lastViewT = now;
+    if(gyroEnabled){ velYaw = 0; velPitch = 0; viewAnimating = false; return; } // gyro yang mengemudi
+
+    var coasting = !dragging && (Math.abs(velYaw) > V_MIN || Math.abs(velPitch) > V_MIN);
+    if(coasting){
+      yawT = normDeg360(yawT + velYaw * dt);
+      pitchT = Math.max(-89, Math.min(89, pitchT + velPitch * dt));
+      if(pitchT >= 89 || pitchT <= -89) velPitch = 0;
+      var decay = Math.exp(-dt / INERTIA_TAU);
+      velYaw *= decay; velPitch *= decay;
+      if(Math.abs(velYaw) <= V_MIN && Math.abs(velPitch) <= V_MIN){ velYaw = 0; velPitch = 0; }
+    } else if(!dragging){
+      velYaw = 0; velPitch = 0;
+    }
+
+    var dY = normalizeDeg180(yawT - yaw), dP = pitchT - pitch;
+    var settling = viewAnimating && (Math.abs(dY) > 0.02 || Math.abs(dP) > 0.02);
+    if(!(dragging || coasting || settling)){
+      // Diam: tidak ada yang perlu dikejar. Samakan target dengan posisi sekarang supaya
+      // auto-putar, gyro, dsb. (yang mengubah yaw langsung) tidak dilawan.
+      viewAnimating = false;
+      yawT = yaw; pitchT = pitch;
+      return;
+    }
+    viewAnimating = true;
+    var k = (reducedMotion() || SMOOTH_TAU <= 0) ? 1 : 1 - Math.exp(-dt / SMOOTH_TAU);
+    yaw = normDeg360(yaw + dY * k);
+    pitch = pitch + dP * k;
+  }
 
   canvas.addEventListener('wheel', function(e){
     e.preventDefault();
@@ -2294,6 +2375,8 @@
     hotspotLayer.innerHTML = '';
     materialZoneLayer.innerHTML = '';
     yaw = 0; pitch = 0; fov = 90;
+    yawT = 0; pitchT = 0; velYaw = 0; velPitch = 0; accYaw = 0; accPitch = 0;
+    viewAnimating = false; dragging = false; lastViewT = null;
     updateFovReadout();
     projectSnapshot = null;
     sceneLoadedCount = 0;
@@ -2784,7 +2867,8 @@
   // ---------- Render loop ----------
   function render(){
     if(!currentProjectId){ requestAnimationFrame(render); return; } // halaman daftar proyek: tidak perlu menggambar
-    if(autoRotate && !dragging){
+    stepViewMotion();
+    if(autoRotate && !dragging && !viewAnimating){
       yaw = (yaw + 0.08) % 360;
     }
 
