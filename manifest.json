@@ -95,9 +95,9 @@
       "id": "lebar-8",
       "title": "TYPE LEBAR 8",
       "thumb": "images/lebar-8-thumb.jpg",
-      "thumbV": 1796109197715,
+      "thumbV": 1796780373301,
       "thumbAuto": true,
-      "thumbFrom": "images/lebar-8-attic-room.jpg",
+      "thumbFrom": "images/lebar-8-foyer.webp",
       "plans": [
         {
           "id": "lantai-1",
@@ -120,147 +120,80 @@
       ],
       "scenes": [
         {
-          "name": "ATTIC ROOM",
-          "src": "images/lebar-8-attic-room.jpg",
-          "hotspots": [
-            {
-              "lat": -31.9,
-              "lon": 345.2,
-              "target": "LIBRARY"
-            }
-          ],
-          "plan": {
-            "floor": "lantai-3",
-            "x": 0.417,
-            "y": 0.4828,
-            "heading": 176.8
-          }
-        },
-        {
           "name": "FOYER",
-          "src": "images/lebar-8-foyer.jpg",
-          "hotspots": [
-            {
-              "lat": -25.6,
-              "lon": 147.5,
-              "target": "LIVINGROOM & DININGROOM"
-            }
-          ],
+          "src": "images/lebar-8-foyer.webp",
+          "hotspots": [],
           "plan": {
             "floor": "lantai-1",
-            "x": 0.8063,
-            "y": 0.5064,
-            "heading": 75.3
+            "x": 0.7925,
+            "y": 0.4913,
+            "heading": 88.1
           }
         },
         {
-          "name": "BEDROOM LT 2",
-          "src": "images/lebar-8-bedroom-lt-2.jpg",
-          "hotspots": [
-            {
-              "lat": -15.6,
-              "lon": 47.2,
-              "target": "LIBRARY"
-            }
-          ],
-          "plan": {
-            "floor": "lantai-2",
-            "x": 0.6937,
-            "y": 0.3459,
-            "heading": 84.4
-          }
-        },
-        {
-          "name": "LIVINGROOM & DININGROOM",
-          "src": "images/lebar-8-livingroom-diningroom.jpg",
-          "hotspots": [
-            {
-              "lat": -21.5,
-              "lon": 322.6,
-              "target": "FOYER"
-            },
-            {
-              "lat": 16.2,
-              "lon": 60.2,
-              "target": "LIBRARY"
-            },
-            {
-              "lat": -21.7,
-              "lon": 50.5,
-              "target": "BEDROOM LT 1"
-            }
-          ],
+          "name": "LIVINGROOM",
+          "src": "images/lebar-8-livingroom.webp",
+          "hotspots": [],
           "plan": {
             "floor": "lantai-1",
-            "x": 0.581,
-            "y": 0.3765,
-            "heading": 80
+            "x": 0.5553,
+            "y": 0.3821,
+            "heading": 90
           }
         },
         {
-          "name": "MASTER BEDROOM",
-          "src": "images/lebar-8-master-bedroom.jpg",
-          "hotspots": [
-            {
-              "lat": -22.6,
-              "lon": 59.8,
-              "target": "LIBRARY"
-            }
-          ],
-          "plan": {
-            "floor": "lantai-2",
-            "x": 0.5949,
-            "y": 0.5828,
-            "heading": 176
-          }
-        },
-        {
-          "name": "BEDROOM LT 1",
-          "src": "images/lebar-8-bedroom-lt-1.jpg",
-          "hotspots": [
-            {
-              "lat": -32.2,
-              "lon": 53.3,
-              "target": "LIVINGROOM & DININGROOM"
-            }
-          ],
+          "name": "METLAND CLUSTER WALDEN VR   Interior View Bedroom Lt1 L8",
+          "src": "images/lebar-8-metland-cluster-walden-vr-interior-view-bedroom-lt1-l8.webp",
+          "hotspots": [],
           "plan": {
             "floor": "lantai-1",
-            "x": 0.4111,
-            "y": 0.4885,
-            "heading": 221.9
+            "x": 0.4209,
+            "y": 0.512,
+            "heading": 220.1
           }
         },
         {
           "name": "LIBRARY",
-          "src": "images/lebar-8-library.jpg",
-          "hotspots": [
-            {
-              "lat": -29.2,
-              "lon": 21.8,
-              "target": "LIVINGROOM & DININGROOM"
-            },
-            {
-              "lat": -27.8,
-              "lon": 296.7,
-              "target": "MASTER BEDROOM"
-            },
-            {
-              "lat": -26.5,
-              "lon": 256.1,
-              "target": "BEDROOM LT 2"
-            },
-            {
-              "lat": 12.6,
-              "lon": 27.2,
-              "target": "ATTIC ROOM"
-            }
-          ],
+          "src": "images/lebar-8-library.webp",
+          "hotspots": [],
           "plan": {
             "floor": "lantai-2",
-            "x": 0.2628,
-            "y": 0.4164,
-            "heading": 96.4
+            "x": 0.2727,
+            "y": 0.423,
+            "heading": 94.1
+          }
+        },
+        {
+          "name": "MASTER BEDROOM",
+          "src": "images/lebar-8-master-bedroom.webp",
+          "hotspots": [],
+          "plan": {
+            "floor": "lantai-2",
+            "x": 0.5949,
+            "y": 0.5424,
+            "heading": 176.3
+          }
+        },
+        {
+          "name": "BEDROOM L2",
+          "src": "images/lebar-8-bedroom-l2.webp",
+          "hotspots": [],
+          "plan": {
+            "floor": "lantai-2",
+            "x": 0.6858,
+            "y": 0.3459,
+            "heading": 81.2
+          }
+        },
+        {
+          "name": "ATTIC ROOM",
+          "src": "images/lebar-8-attic-room.webp",
+          "hotspots": [],
+          "plan": {
+            "floor": "lantai-3",
+            "x": 0.4269,
+            "y": 0.4457,
+            "heading": 174.2
           }
         }
       ]
