@@ -3,11 +3,11 @@
   "projects": [
     {
       "id": "proyek-1",
-      "title": "LEBAR 7",
+      "title": "TYPE LEBAR 7",
       "thumb": "images/proyek-1-thumb.jpg",
-      "thumbV": 1796107746048,
+      "thumbV": 1796779646246,
       "thumbAuto": true,
-      "thumbFrom": "images/proyek-1-livingroom-l1.jpg",
+      "thumbFrom": "images/proyek-1-livingroom.webp",
       "plans": [
         {
           "id": "lantai-1",
@@ -24,142 +24,76 @@
       ],
       "scenes": [
         {
-          "name": "LIVINGROOM L1",
-          "src": "images/proyek-1-livingroom-l1.jpg",
-          "hotspots": [
-            {
-              "lat": -12,
-              "lon": 135.6,
-              "target": "BEDROOM L1"
-            },
-            {
-              "lat": 30.2,
-              "lon": 53.1,
-              "target": "LIVINGROOM L2"
-            }
-          ],
+          "name": "LIVINGROOM",
+          "src": "images/proyek-1-livingroom.webp",
+          "hotspots": [],
           "plan": {
             "floor": "lantai-1",
-            "x": 0.3933,
-            "y": 0.6059,
-            "heading": 127.9
-          }
-        },
-        {
-          "name": "MASTERBEDROOM",
-          "src": "images/proyek-1-masterbedroom.jpg",
-          "hotspots": [
-            {
-              "lat": -22.7,
-              "lon": 128.7,
-              "target": "LIVINGROOM L2"
-            }
-          ],
-          "plan": {
-            "floor": "lantai-2",
-            "x": 0.7668,
-            "y": 0.6026,
-            "heading": 86.4
+            "x": 0.4289,
+            "y": 0.5995,
+            "heading": 127.1
           }
         },
         {
           "name": "BEDROOM L1",
-          "src": "images/proyek-1-bedroom-l1.jpg",
-          "hotspots": [
-            {
-              "lat": -18.3,
-              "lon": 318.9,
-              "target": "LIVINGROOM L1"
-            }
-          ],
+          "src": "images/proyek-1-bedroom-l1.webp",
+          "hotspots": [],
           "plan": {
             "floor": "lantai-1",
-            "x": 0.1285,
-            "y": 0.2375,
-            "heading": 90.2
-          }
-        },
-        {
-          "name": "BEDROOM L2",
-          "src": "images/proyek-1-bedroom-l2.jpg",
-          "hotspots": [
-            {
-              "lat": -30.2,
-              "lon": 76.4,
-              "target": "LIVINGROOM L2"
-            }
-          ],
-          "plan": {
-            "floor": "lantai-2",
-            "x": 0.3893,
-            "y": 0.2376,
-            "heading": 354.3
+            "x": 0.2885,
+            "y": 0.2528,
+            "heading": 91.5
           }
         },
         {
           "name": "LIVINGROOM L2",
-          "src": "images/proyek-1-livingroom-l2.jpg",
-          "hotspots": [
-            {
-              "lat": -29.6,
-              "lon": 286.3,
-              "target": "WORKING ROOM"
-            },
-            {
-              "lat": -16.6,
-              "lon": 262.6,
-              "target": "BEDROOM L2"
-            },
-            {
-              "lat": -20.1,
-              "lon": 81.6,
-              "target": "MASTERBEDROOM"
-            },
-            {
-              "lat": -25.1,
-              "lon": 228.6,
-              "target": "LIVINGROOM L1"
-            }
-          ],
+          "src": "images/proyek-1-livingroom-l2.webp",
+          "hotspots": [],
           "plan": {
             "floor": "lantai-2",
-            "x": 0.3794,
-            "y": 0.4452,
-            "heading": 359.3
+            "x": 0.3953,
+            "y": 0.3996,
+            "heading": 357.4
           }
         },
         {
           "name": "WORKING ROOM",
-          "src": "images/proyek-1-working-room.jpg",
-          "hotspots": [
-            {
-              "lat": -24,
-              "lon": 44.3,
-              "target": "LIVINGROOM L1"
-            },
-            {
-              "lat": -31.2,
-              "lon": 7.7,
-              "target": "LIVINGROOM L2"
-            },
-            {
-              "lat": -33.4,
-              "lon": 89.2,
-              "target": "BEDROOM L2"
-            }
-          ],
+          "src": "images/proyek-1-working-room.webp",
+          "hotspots": [],
           "plan": {
             "floor": "lantai-2",
-            "x": 0.4802,
-            "y": 0.376,
-            "heading": 143.3
+            "x": 0.5178,
+            "y": 0.3723,
+            "heading": 141.7
+          }
+        },
+        {
+          "name": "MASTER BEDROOM",
+          "src": "images/proyek-1-master-bedroom.webp",
+          "hotspots": [],
+          "plan": {
+            "floor": "lantai-2",
+            "x": 0.6779,
+            "y": 0.5826,
+            "heading": 88.4
+          }
+        },
+        {
+          "name": "BEDROOM L2",
+          "src": "images/proyek-1-bedroom-l2.webp",
+          "hotspots": [],
+          "plan": {
+            "floor": "lantai-2",
+            "x": 0.3597,
+            "y": 0.2585,
+            "heading": 356.3
           }
         }
       ]
     },
     {
       "id": "lebar-8",
-      "title": "LEBAR 8",
+      "title": "TYPE LEBAR 8",
       "thumb": "images/lebar-8-thumb.jpg",
       "thumbV": 1796109197715,
       "thumbAuto": true,
